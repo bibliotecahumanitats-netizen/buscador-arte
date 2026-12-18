@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador - Proyecto Humanidades Digitales</title>
+    <!-- Tipografías elegantes desde Google Fonts: Playfair Display (clásica) y Inter (moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de diseño (fáciles de personalizar según la paleta de tu Canva) */
+        :root {
+            --color-fondo: transparent; /* Transparente para que se integre con el fondo de Canva */
+            --color-caja: #ffffff;
+            --color-texto: #2c2a29;
+            --color-texto-secundario: #6e6a66;
+            --color-acento: #8c5e3c; /* Tono terracota/ocre elegante, ideal para Historia del Arte */
+            --color-borde: #e2dcd5;
+            --color-hover: #f7f4f0;
+            --sombra-suave: 0 10px 25px -5px rgba(44, 42, 41, 0.08), 0 8px 10px -6px rgba(44, 42, 41, 0.04);
+            --radio-borde: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal del buscador */
+        .search-container {
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+        }
+
+        /* Caja del input de búsqueda */
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--color-caja);
+            border: 1.5px solid var(--color-borde);
+            border-radius: var(--radio-borde);
+            padding: 12px 18px;
+            box-shadow: var(--sombra-suave);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--color-acento);
+            box-shadow: 0 12px 28px -5px rgba(140, 94, 60, 0.15);
+        }
+
+        /* Icono de lupa (SVG limpio) */
+        .search-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--color-acento);
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        /* Campo de texto */
+        .search-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: var(--color-texto);
+            background: transparent;
+        }
+
+        .search-input::placeholder {
+            color: var(--color-texto-secundario);
+            font-weight: 300;
+        }
+
+        /* Botón para limpiar la búsqueda */
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--color-texto-secundario);
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+            padding: 0 4px;
+            transition: color 0.2s;
+        }
+
+        .clear-btn:hover {
+            color: var(--color-texto);
+        }
+
+        /* Lista desplegable de resultados */
+        .dropdown-results {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background-color: var(--color-caja);
+            border: 1px solid var(--color-borde);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-suave);
+            max-height: 300px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+        }
+
+        .dropdown-results.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Cada elemento del desplegable */
+        .result-item {
+            display: block;
+            padding: 14px 18px;
+            text-decoration: none;
+            border-bottom: 1px solid var(--color-borde);
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item:hover {
+            background-color: var(--color-hover);
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-texto);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-category {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--color-acento);
+            background-color: rgba(140, 94, 60, 0.1);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .result-desc {
+            font-size: 13px;
+            color: var(--color-texto-secundario);
+            line-height: 1.4;
+        }
+
+        /* Mensaje cuando no hay coincidencias */
+        .no-results {
+            padding: 18px;
+            text-align: center;
+            color: var(--color-texto-secundario);
+            font-size: 14px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <div class="search-box">
+            <!-- Icono SVG de Lupa -->
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            
+            <input 
+                type="text" 
+                id="searchInput" 
+                class="search-input" 
+                placeholder="Buscar tema, periodo o asignatura (ej. Arte etrusco)..."
+                autocomplete="off"
+                aria-label="Buscar en el sitio web"
+            >
+            
+            <button id="clearBtn" class="clear-btn" title="Limpiar búsqueda">&times;</button>
+        </div>
+
+        <!-- Desplegable donde aparecerán los resultados -->
+        <div id="dropdownResults" class="dropdown-results"></div>
+    </div>
+
+    <script>
+        /**
+         * BASE DE DATOS DE CONTENIDOS
+         * Aquí es donde añadiremos el resto de tu lista más adelante.
+         * Cambia las 'url' por los enlaces reales de cada página de tu web en Canva.
+         */
+        const indiceWeb = [
+            {
+                titulo: "Arte etrusco",
+                asignatura: "Historia del Arte",
+                descripcion: "Vídeos de los estudiantes sobre necrópolis, sarcófagos y arquitectura etrusca.",
+                palabrasClave: "etruria toscana sarcófago esposos tumba roma antiguo vídeo",
+                url: "https://exposicions.my.canva.site/transhistoriaydiversidad"
+            },
+            {
+                titulo: "Arte medieval",
+                asignatura: "Historia y Diversidad",
+                descripcion: "Proyectos audiovisuales sobre el arte románico, gótico y bizantino.",
+                palabrasClave: "edad media románico gótico bizantino catedrales mosaicos vídeo",
+                url: "https://exposicions.my.canva.site/transhistoriaydiversidad"
+            }
+        ];
+
+        // Referencias a los elementos del DOM
+        const searchInput = document.getElementById('searchInput');
+        const dropdownResults = document.getElementById('dropdownResults');
+        const clearBtn = document.getElementById('clearBtn');
+
+        /**
+         * Función para normalizar texto (quita tildes y pasa a minúsculas)
+         * para que si alguien escribe "etrusco" o "romanico" sin tilde, lo encuentre igual.
+         */
+        function normalizarTexto(texto) {
+            return texto
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        /**
+         * Renderiza la lista de resultados en el desplegable
+         */
+        function mostrarResultados(resultados) {
+            dropdownResults.innerHTML = '';
+
+            if (resultados.length === 0) {
+                dropdownResults.innerHTML = '<div class="no-results">No se encontraron contenidos para esta búsqueda.</div>';
+            } else {
+                resultados.forEach(item => {
+                    const enlace = document.createElement('a');
+                    enlace.className = 'result-item';
+                    // Añade Text Fragment para saltar y resaltar el término exacto en la página
+                    const terminoFragmento = encodeURIComponent(item.titulo);
+                    enlace.href = `${item.url}#:~:text=${terminoFragmento}`;
+                    // Abre el enlace en la ventana principal (rompiendo el iframe de Canva) o en nueva pestaña
+                    enlace.target = '_top'; 
+
+                    enlace.innerHTML = `
+                        <div class="result-title">
+                            <span>${item.titulo}</span>
+                        </div>
+                    `;
+                    dropdownResults.appendChild(enlace);
+                });
+            }
+
+            dropdownResults.classList.add('active');
+        }
+
+        /**
+         * Filtra el índice según lo que escribe el usuario
+         */
+        function filtrarContenidos(termino) {
+            const terminoLimpio = normalizarTexto(termino.trim());
+
+            if (terminoLimpio === '') {
+                // Si la barra está vacía pero se hace clic, mostramos todas las opciones disponibles
+                mostrarResultados(indiceWeb);
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+
+            const filtrados = indiceWeb.filter(item => {
+                const enTitulo = normalizarTexto(item.titulo).includes(terminoLimpio);
+                const enAsignatura = normalizarTexto(item.asignatura).includes(terminoLimpio);
+                const enDesc = normalizarTexto(item.descripcion).includes(terminoLimpio);
+                const enKeywords = normalizarTexto(item.palabrasClave).includes(terminoLimpio);
+
+                return enTitulo || enAsignatura || enDesc || enKeywords;
+            });
+
+            mostrarResultados(filtrados);
+        }
+
+        // Eventos del usuario
+        searchInput.addEventListener('input', (e) => {
+            filtrarContenidos(e.target.value);
+        });
+
+        // Al hacer clic en el buscador, despliega el menú automáticamente
+        searchInput.addEventListener('focus', () => {
+            filtrarContenidos(searchInput.value);
+        });
+
+        // Botón para borrar el texto
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchInput.focus();
+            filtrarContenidos('');
+        });
+
+        // Cerrar el desplegable si el usuario hace clic fuera del buscador
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                dropdownResults.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
